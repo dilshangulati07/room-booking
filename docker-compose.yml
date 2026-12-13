@@ -1,0 +1,34 @@
+# Run Odoo 17 with this module:
+#   docker compose up -d
+#   open http://localhost:8069  (create a database, tick "Demo data", then install "Room & Equipment Booking")
+#
+# Run the module's tests (creates a throwaway database "rb_test"):
+#   docker compose run --rm odoo odoo -d rb_test -i room_booking --test-tags /room_booking --stop-after-init \
+#       --db_host db --db_user odoo --db_password odoo
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:17.0
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./:/mnt/extra-addons
+      - odoo-data:/var/lib/odoo
+
+volumes:
+  db-data:
+  odoo-data:

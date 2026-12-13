@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List: the default view. Colour shows the status at a glance. -->
+    <record id="booking_booking_view_tree" model="ir.ui.view">
+        <field name="name">booking.booking.tree</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <tree string="Bookings" sample="1"
+                  decoration-info="state == 'requested'"
+                  decoration-success="state == 'confirmed'"
+                  decoration-muted="state in ('cancelled', 'completed')">
+                <field name="name" optional="show"/>
+                <field name="subject"/>
+                <field name="resource_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="start"/>
+                <field name="stop"/>
+                <field name="duration" widget="float_time" optional="hide"/>
+                <field name="partner_ids" widget="many2many_tags" optional="hide"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'requested'"
+                       decoration-success="state == 'confirmed'"
+                       decoration-muted="state == 'completed'"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="booking_booking_view_form" model="ir.ui.view">
+        <field name="name">booking.booking.form</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <form string="Booking">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="oe_highlight"
+                            invisible="state != 'requested' or not can_approve"/>
+                    <button name="action_check_in" string="Check In" type="object" class="oe_highlight"
+                            invisible="state != 'confirmed' or checked_in or not requires_check_in or not (is_owner or can_approve)"/>
+                    <button name="action_complete" string="Mark Completed" type="object"
+                            invisible="state != 'confirmed' or not can_approve"/>
+                    <button name="action_cancel" string="Cancel Booking" type="object"
+                            invisible="state not in ('requested', 'confirmed') or not (is_owner or can_approve)"
+                            confirm="Cancel this booking?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,confirmed,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_event" type="object" class="oe_stat_button" icon="fa-calendar"
+                                string="Calendar" invisible="not event_id"/>
+                    </div>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                    <widget name="web_ribbon" title="Checked in" bg_color="text-bg-success" invisible="not checked_in"/>
+                    <field name="is_owner" invisible="1"/>
+                    <field name="can_approve" invisible="1"/>
+                    <field name="requires_check_in" invisible="1"/>
+                    <field name="event_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="subject"/>
+                        <h1><field name="subject" placeholder="e.g. Sprint planning"
+                                   readonly="state in ('cancelled', 'completed')"/></h1>
+                        <field name="name" readonly="1" class="text-muted"/>
+                    </div>
+                    <group>
+                        <group string="When and where">
+                            <field name="resource_id" options="{'no_create': True}"
+                                   readonly="state in ('cancelled', 'completed')"/>
+                            <field name="start" readonly="state in ('cancelled', 'completed')"/>
+                            <field name="stop" readonly="state in ('cancelled', 'completed')"/>
+                            <field name="duration" widget="float_time"/>
+                        </group>
+                        <group string="Who">
+                            <field name="user_id" widget="many2one_avatar_user"
+                                   readonly="not can_approve or state in ('cancelled', 'completed')"/>
+                            <field name="partner_ids" widget="many2many_tags_avatar"
+                                   readonly="state in ('cancelled', 'completed')"/>
+                            <field name="checked_in" invisible="not requires_check_in"/>
+                            <field name="checked_in_at" invisible="not checked_in"/>
+                            <field name="cancel_reason" invisible="state != 'cancelled'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Agenda, setup needed, catering..."
+                                   readonly="state in ('cancelled', 'completed')"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Calendar: see free and busy time per resource. -->
+    <record id="booking_booking_view_calendar" model="ir.ui.view">
+        <field name="name">booking.booking.calendar</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Bookings" date_start="start" date_stop="stop" color="resource_id"
+                      mode="week" quick_create="0" event_open_popup="0">
+                <field name="resource_id" filters="1"/>
+                <field name="user_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="booking_booking_view_search" model="ir.ui.view">
+        <field name="name">booking.booking.search</field>
+        <field name="model">booking.booking</field>
+        <field name="arch" type="xml">
+            <search string="Bookings">
+                <field name="subject"/>
+                <field name="name"/>
+                <field name="resource_id"/>
+                <field name="user_id"/>
+                <filter string="My Bookings" name="filter_my" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="To Approve" name="filter_to_approve" domain="[('state', '=', 'requested')]"/>
+                <filter string="Confirmed" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter string="Today" name="filter_today"
+                        domain="[('start', '&lt;', datetime.datetime.combine(context_today() + relativedelta(days=1), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S')),
+                                 ('stop', '&gt;', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter string="Upcoming" name="filter_upcoming"
+                        domain="[('stop', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S')),
+                                 ('state', 'in', ('requested', 'confirmed'))]"/>
+                <separator/>
+                <filter string="Rooms" name="filter_rooms" domain="[('resource_type', '=', 'room')]"/>
+                <filter string="Equipment" name="filter_equipment" domain="[('resource_type', '=', 'equipment')]"/>
+                <separator/>
+                <filter string="My Activities" name="filter_activities_my"
+                        domain="[('activity_ids.user_id', '=', uid)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Resource" name="group_resource" context="{'group_by': 'resource_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Booked By" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Day" name="group_day" context="{'group_by': 'start:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- All bookings (list first, as the brief asks). -->
+    <record id="action_booking_all" model="ir.actions.act_window">
+        <field name="name">All Bookings</field>
+        <field name="res_model">booking.booking</field>
+        <field name="view_mode">tree,calendar,form</field>
+        <field name="search_view_id" ref="booking_booking_view_search"/>
+        <field name="context">{'search_default_filter_upcoming': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Book a room or a piece of equipment</p>
+            <p>Pick a resource and a time. Clashes and times outside opening hours are refused,
+               with the next free slot suggested.</p>
+        </field>
+    </record>
+
+    <record id="action_booking_my" model="ir.actions.act_window">
+        <field name="name">My Bookings</field>
+        <field name="res_model">booking.booking</field>
+        <field name="view_mode">tree,calendar,form</field>
+        <field name="search_view_id" ref="booking_booking_view_search"/>
+        <field name="context">{'search_default_filter_my': 1, 'search_default_filter_upcoming': 1}</field>
+    </record>
+
+    <record id="action_booking_to_approve" model="ir.actions.act_window">
+        <field name="name">To Approve</field>
+        <field name="res_model">booking.booking</field>
+        <field name="view_mode">tree,calendar,form</field>
+        <field name="search_view_id" ref="booking_booking_view_search"/>
+        <field name="context">{'search_default_filter_to_approve': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_room_booking" model="ir.module.category">
+        <field name="name">Room Booking</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- User: book for themselves, see every booking (to find a free slot),
+         change or cancel only their own. -->
+    <record id="group_booking_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_room_booking"/>
+    </record>
+
+    <!-- Manager: approve, edit or cancel any booking, manage resources. -->
+    <record id="group_booking_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_room_booking"/>
+        <field name="implied_ids" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Every internal user can book. -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_booking_user'))]"/>
+    </record>
+
+    <!-- Record rules. Rules of the same group are OR-ed per operation. -->
+    <record id="rule_booking_user_read_all" model="ir.rule">
+        <field name="name">Bookings: users see all bookings</field>
+        <field name="model_id" ref="model_booking_booking"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_booking_user_own" model="ir.rule">
+        <field name="name">Bookings: users create and change only their own</field>
+        <field name="model_id" ref="model_booking_booking"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_booking_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_booking_manager_all" model="ir.rule">
+        <field name="name">Bookings: managers everything</field>
+        <field name="model_id" ref="model_booking_booking"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_booking_manager'))]"/>
+    </record>
+</odoo>

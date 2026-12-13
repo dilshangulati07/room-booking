@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sample resources only. No sample bookings: their dates would depend on
+         the install day and could fall outside opening hours. -->
+    <record id="resource_meeting_room_a" model="booking.resource">
+        <field name="name">Meeting Room A</field>
+        <field name="resource_type">room</field>
+        <field name="location">Floor 21, next to reception</field>
+        <field name="capacity">8</field>
+        <field name="tz">Asia/Bangkok</field>
+        <field name="requires_approval" eval="False"/>
+        <field name="color">4</field>
+        <field name="availability_ids" eval="[(0, 0, {'weekday': '0', 'hour_from': 8.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '1', 'hour_from': 8.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '2', 'hour_from': 8.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '3', 'hour_from': 8.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '4', 'hour_from': 8.0, 'hour_to': 18.0})]"/>
+    </record>
+
+    <record id="resource_board_room" model="booking.resource">
+        <field name="name">Board Room</field>
+        <field name="resource_type">room</field>
+        <field name="location">Floor 21, corner office</field>
+        <field name="capacity">14</field>
+        <field name="tz">Asia/Bangkok</field>
+        <field name="requires_approval" eval="True"/>
+        <field name="approver_id" ref="base.user_admin"/>
+        <field name="requires_check_in" eval="True"/>
+        <field name="check_in_grace">15</field>
+        <field name="color">2</field>
+        <field name="availability_ids" eval="[(0, 0, {'weekday': '0', 'hour_from': 9.0, 'hour_to': 12.0}),
+                       (0, 0, {'weekday': '0', 'hour_from': 13.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '1', 'hour_from': 9.0, 'hour_to': 12.0}),
+                       (0, 0, {'weekday': '1', 'hour_from': 13.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '2', 'hour_from': 9.0, 'hour_to': 12.0}),
+                       (0, 0, {'weekday': '2', 'hour_from': 13.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '3', 'hour_from': 9.0, 'hour_to': 12.0}),
+                       (0, 0, {'weekday': '3', 'hour_from': 13.0, 'hour_to': 18.0}),
+                       (0, 0, {'weekday': '4', 'hour_from': 9.0, 'hour_to': 12.0}),
+                       (0, 0, {'weekday': '4', 'hour_from': 13.0, 'hour_to': 18.0})]"/>
+    </record>
+
+    <record id="resource_projector" model="booking.resource">
+        <field name="name">Portable Projector</field>
+        <field name="resource_type">equipment</field>
+        <field name="location">IT desk</field>
+        <field name="tz">Asia/Bangkok</field>
+        <field name="requires_approval" eval="False"/>
+        <field name="color">7</field>
+        <field name="availability_ids" eval="[(0, 0, {'weekday': '0', 'hour_from': 8.0, 'hour_to': 20.0}),
+                       (0, 0, {'weekday': '1', 'hour_from': 8.0, 'hour_to': 20.0}),
+                       (0, 0, {'weekday': '2', 'hour_from': 8.0, 'hour_to': 20.0}),
+                       (0, 0, {'weekday': '3', 'hour_from': 8.0, 'hour_to': 20.0}),
+                       (0, 0, {'weekday': '4', 'hour_from': 8.0, 'hour_to': 20.0}),
+                       (0, 0, {'weekday': '5', 'hour_from': 8.0, 'hour_to': 20.0})]"/>
+    </record>
+</odoo>

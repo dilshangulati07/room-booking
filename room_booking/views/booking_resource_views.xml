@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="booking_resource_view_tree" model="ir.ui.view">
+        <field name="name">booking.resource.tree</field>
+        <field name="model">booking.resource</field>
+        <field name="arch" type="xml">
+            <tree string="Resources">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="resource_type"/>
+                <field name="location"/>
+                <field name="capacity"/>
+                <field name="availability_text"/>
+                <field name="requires_approval"/>
+                <field name="requires_check_in" optional="hide"/>
+                <field name="upcoming_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="booking_resource_view_form" model="ir.ui.view">
+        <field name="name">booking.resource.form</field>
+        <field name="model">booking.resource</field>
+        <field name="arch" type="xml">
+            <form string="Resource">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bookings" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="upcoming_count" widget="statinfo" string="Upcoming"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Meeting Room A"/></h1>
+                    </div>
+                    <group>
+                        <group string="What">
+                            <field name="active" invisible="1"/>
+                            <field name="resource_type"/>
+                            <field name="location"/>
+                            <field name="capacity"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group string="Rules">
+                            <field name="requires_approval"/>
+                            <field name="approver_id" invisible="not requires_approval"/>
+                            <field name="requires_check_in"/>
+                            <field name="check_in_grace" invisible="not requires_check_in"/>
+                            <field name="tz"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Opening Hours" name="hours">
+                            <field name="availability_ids">
+                                <tree editable="bottom">
+                                    <field name="weekday"/>
+                                    <field name="hour_from" widget="float_time"/>
+                                    <field name="hour_to" widget="float_time"/>
+                                </tree>
+                            </field>
+                            <p class="text-muted">
+                                Bookings must fit inside one of these windows. Add two lines for the same
+                                day to leave a break (e.g. 08:00-12:00 and 13:00-17:00). No lines means
+                                the resource can't be booked.
+                            </p>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="booking_resource_view_search" model="ir.ui.view">
+        <field name="name">booking.resource.search</field>
+        <field name="model">booking.resource</field>
+        <field name="arch" type="xml">
+            <search string="Resources">
+                <field name="name"/>
+                <field name="location"/>
+                <filter string="Rooms" name="filter_rooms" domain="[('resource_type', '=', 'room')]"/>
+                <filter string="Equipment" name="filter_equipment" domain="[('resource_type', '=', 'equipment')]"/>
+                <separator/>
+                <filter string="Needs Approval" name="filter_approval" domain="[('requires_approval', '=', True)]"/>
+                <separator/>
+                <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="group_type" context="{'group_by': 'resource_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_booking_resource" model="ir.actions.act_window">
+        <field name="name">Resources</field>
+        <field name="res_model">booking.resource</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a room or a piece of equipment</p>
+            <p>Give it opening hours, a capacity and whether bookings need approval.</p>
+        </field>
+    </record>
+</odoo>

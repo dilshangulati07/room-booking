@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_booking_root" name="Room Booking" sequence="60"
+              web_icon="room_booking,static/description/icon.png"
+              groups="group_booking_user"/>
+
+    <menuitem id="menu_booking_bookings" name="Bookings" parent="menu_booking_root" sequence="10"/>
+    <menuitem id="menu_booking_my" name="My Bookings" parent="menu_booking_bookings"
+              action="action_booking_my" sequence="10"/>
+    <menuitem id="menu_booking_all" name="All Bookings" parent="menu_booking_bookings"
+              action="action_booking_all" sequence="20"/>
+    <menuitem id="menu_booking_to_approve" name="To Approve" parent="menu_booking_bookings"
+              action="action_booking_to_approve" sequence="30" groups="group_booking_manager"/>
+
+    <menuitem id="menu_booking_config" name="Configuration" parent="menu_booking_root" sequence="90"
+              groups="group_booking_manager"/>
+    <menuitem id="menu_booking_resources" name="Resources" parent="menu_booking_config"
+              action="action_booking_resource" sequence="10"/>
+</odoo>

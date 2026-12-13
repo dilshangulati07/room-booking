@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_booking_booking_user,booking.booking user,model_booking_booking,group_booking_user,1,1,1,0
+access_booking_booking_manager,booking.booking manager,model_booking_booking,group_booking_manager,1,1,1,1
+access_booking_resource_user,booking.resource user,model_booking_resource,group_booking_user,1,0,0,0
+access_booking_resource_manager,booking.resource manager,model_booking_resource,group_booking_manager,1,1,1,1
+access_booking_resource_availability_user,booking.resource.availability user,model_booking_resource_availability,group_booking_user,1,0,0,0
+access_booking_resource_availability_manager,booking.resource.availability manager,model_booking_resource_availability,group_booking_manager,1,1,1,1
