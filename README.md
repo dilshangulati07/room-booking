@@ -6,11 +6,16 @@ Built for the Trinity Roots Software Developer exercise.
 
 ## Run it
 
-```bash
-docker compose up -d
-# open http://localhost:8069, create a database (tick "Demo data"),
-# then Apps -> remove the "Apps" filter -> install "Room & Equipment Booking"
-```
+The module was built and tested on Odoo 17 Community. Docker Compose starts Odoo 17 and PostgreSQL 16 for this exercise.
+
+1. Start Docker Desktop or another Docker installation with the Compose plugin. From the repository folder, run:
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. Open <http://localhost:8069> and create a database. Select **Demo data** to try the sample rooms and equipment.
+3. In **Apps**, clear the **Apps** filter if needed, search for **Room & Equipment Booking**, and install the module.
 
 Demo data adds three resources: **Meeting Room A** (no approval needed), **Board Room** (approval by the admin, check-in required, lunch break 12:00–13:00) and a **Portable Projector**.
 
@@ -35,7 +40,7 @@ python3 -m unittest discover -s tests_pure -v
 | Lifecycle | Requested → Confirmed → Completed, or Cancelled. Allowed moves are a table in `booking_utils.TRANSITIONS`; writing `state` directly is refused, only the buttons and the scheduled job can change it. |
 | List view default | Actions open the list first, then calendar and form. |
 
-### Extras (all three rules covered)
+### Odoo integrations, automation, and booking suggestions
 
 1. **Odoo core integration**
    - **Chatter and activities** (`mail.thread`, `mail.activity.mixin`): every change is tracked; the resource's approver gets a "To approve" to-do for each new booking, marked done when confirmed.
@@ -45,7 +50,7 @@ python3 -m unittest discover -s tests_pure -v
    - Reminder to the organiser 1 hour before the start.
    - **No-shows**: for resources that require check-in, a confirmed booking not checked in within the grace period (default 15 min) is cancelled, so the room is freed for others.
    - Finished bookings become Completed; Requested bookings nobody approved before the start are cancelled as expired.
-3. **Smart suggestions**: when a slot is taken, the next free slot and free alternatives are computed and shown. This is deliberately **rule-based, not an AI model** (see trade-offs).
+3. **Smart suggestions**: when a slot is taken, the next free slot and free alternatives are computed and shown. The suggestions use scheduling rules (see trade-offs).
 
 ## Design decisions
 
